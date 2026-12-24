@@ -24,6 +24,7 @@ type Module struct {
 	ApkAuthor     string
 	Proto         []string
 	Extension     string
+	Match         func(content []byte) bool
 	NeedsPassword func(proto, payload string) bool
 	Decrypt       func(req Request) (Result, error)
 }
@@ -51,7 +52,25 @@ func Find(extension, proto string) *Module {
 
 func Lookup(fileName string, content []byte) (mod *Module, proto, payload string) {
 	proto, payload = SplitContent(string(content))
-	return Find(filepath.Ext(fileName), proto), proto, payload
+	mod = Find(filepath.Ext(fileName), proto)
+	if mod == nil {
+		if matched := MatchContent(content); matched != nil {
+			mod = matched
+			if len(mod.Proto) > 0 {
+				proto = mod.Proto[0]
+			}
+		}
+	}
+	return mod, proto, payload
+}
+
+func MatchContent(content []byte) *Module {
+	for i := range Registry {
+		if Registry[i].Match != nil && Registry[i].Match(content) {
+			return &Registry[i]
+		}
+	}
+	return nil
 }
 
 func SplitContent(content string) (proto, payload string) {

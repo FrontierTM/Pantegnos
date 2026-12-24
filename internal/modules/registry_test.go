@@ -1,6 +1,8 @@
 package modules
 
-import "testing"
+import (
+	"testing"
+)
 
 func resetRegistry(t *testing.T) {
 	t.Helper()

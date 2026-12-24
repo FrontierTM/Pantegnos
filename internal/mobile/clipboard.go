@@ -1,6 +1,10 @@
 package mobile
 
-import "strings"
+import (
+	"strings"
+
+	"Pantegnos/internal/modules"
+)
 
 // PickedFile is one file the user chose, already read into memory by the host.
 type PickedFile struct {
@@ -22,6 +26,7 @@ var knownPrefixes = []struct {
 	{"npvt", ".npvt"},
 	{"v2box", ".v2box"},
 	{"zedsecure", ".zsx"},
+	{"rockettunnel", ".rkt"},
 }
 
 const schemeSeparator = "://"
@@ -63,6 +68,11 @@ func ParseClipboard(raw string) (PickedFile, bool) {
 		if strings.HasPrefix(strings.ToLower(scheme), known.prefix) {
 			ext = known.ext
 			break
+		}
+	}
+	if ext == "" {
+		if mod := modules.MatchContent([]byte(text)); mod != nil {
+			ext = mod.Extension
 		}
 	}
 	if ext == "" {

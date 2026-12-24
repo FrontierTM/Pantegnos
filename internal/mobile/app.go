@@ -638,5 +638,6 @@ func supportedFormats() []FormatEntry {
 		{Ext: ".v2box", Desc: "format_v2box"},
 		{Ext: ".zsx", Desc: "format_zsx"},
 		{Ext: ".sip", Desc: "format_sip"},
+		{Ext: ".rkt", Desc: "format_rkt"},
 	}
 }

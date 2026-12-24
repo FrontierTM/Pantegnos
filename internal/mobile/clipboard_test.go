@@ -8,16 +8,18 @@ import (
 
 func TestParseClipboardAcceptsKnownSchemes(t *testing.T) {
 	cases := map[string]string{
-		"slipnet://abc.def":        "clipboard.slip",
-		"slipnet-enc://abc":        "clipboard.slip",
-		"slipnet-bundle-enc://abc": "clipboard.slip",
-		"darktunnel://host:443":    "clipboard.dark",
-		"happ://crypt1/abc":        "clipboard.happ",
-		"nm-v3://abc":              "clipboard.nm",
-		"npvs://abc":               "clipboard.npvs",
-		"npvt://abc":               "clipboard.npvt",
-		"v2box://locked=abc":       "clipboard.v2box",
-		"zedsecure://abc":          "clipboard.zsx",
+		"slipnet://abc.def":         "clipboard.slip",
+		"slipnet-enc://abc":         "clipboard.slip",
+		"slipnet-bundle-enc://abc":  "clipboard.slip",
+		"darktunnel://host:443":     "clipboard.dark",
+		"happ://crypt1/abc":         "clipboard.happ",
+		"nm-v3://abc":               "clipboard.nm",
+		"npvs://abc":                "clipboard.npvs",
+		"npvt://abc":                "clipboard.npvt",
+		"v2box://locked=abc":        "clipboard.v2box",
+		"zedsecure://abc":           "clipboard.zsx",
+		"rockettunnel://abc":        "clipboard.rkt",
+		"https://rcktnl.site/i/abc": "clipboard.rkt",
 	}
 	for uri, want := range cases {
 		got, ok := ParseClipboard(uri)
