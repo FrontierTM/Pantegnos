@@ -13,6 +13,7 @@ const (
 	rocketV2SmartLink  = "https://rcktnl.site/i/CACRjqEwpXNtYXJ0oTGtc21hcnQgZml4dHVyZaEyrDE5OC41MS4xMDAuN6EzzQG7oTShdaIxOMKhNoKoaG9zdG5hbWWpMTI3LjAuMC4xpHBvcnTNAbuiMTMBojE0kYahMKlhLmV4YW1wbGWhMdURIPuhMtQQAaEz1BAUoTSrc25pLmV4YW1wbGWhNaRzbmkyojE1onB3ojE2oi94ojE3gqEwqWIuZXhhbXBsZaExUKIxOYOhMNkkMTExMTExMTEtMjIyMi0zMzMzLTQ0NDQtNTU1NTU1NTU1NTU1oTGpdi5leGFtcGxloTLNAbuiMjCBoTCrYWVzLTI1Ni1nY20%3D"
 	rocketLegacyLink   = "rockettunnel://eyJjb25maWdzIjogW3sidHlwZSI6ICJodHRwX2RpcmVjdCIsICJuYW1lIjogInNhbXBsZSIsICJob3N0bmFtZSI6ICJoLmV4YW1wbGUiLCAicG9ydCI6IDgwODAsICJ1c2VybmFtZSI6ICJ1c2VyIiwgImF1dGgiOiAicGFzcyIsICJhdXRoX21ldGhvZCI6ICJiYXNpYyIsICJleHBvcnRhYmxlIjogdHJ1ZX1dfQ=="
 	rocketV2LockedLink = "https://rcktnl.site/i/C1oOLCfjA8VOVTD59XrOX0hxHMJ1eXFw66nPtYWSuZh4Rp4V6ntq00nFUZyIYuBPsnrCYMhy83df0VTzN%2Fi5OLkGU6bbHbEVO%2BNogA%3D%3D"
+	rocketIssue11Link  = "https://rcktnl.site/i/Byxuu5nBA4SSw9f14GVIp3PnkBw9dRO3sKO%2FE98UpDA0TaNjQ2DIyrFjMp%2FS3e3nwyF14Uc%2FqlYPU6YLNuHnZEAFck%2Bjvs6DR2kbiAqLkGSDak5PdvwM5OnB9mVhiUEFt9m4nzCWtSAuslYIO56%2FPPo%2FJwRWiJuPg0HqrfvomB4CNTqVClHIpRqvwM0VXRUQtzeDPxkimxPPUCKYxXk41YEDzGVBGUMp72MWaWfmsg%3D%3D"
 )
 
 func rocketTestModule(t *testing.T) *modules.Module {
@@ -102,6 +103,41 @@ func TestRocketTunnelV2LockedLink(t *testing.T) {
 		"// compressed: yes (zlib)",
 		"// config 1: http_direct \"sample\" at h.example:8080 (basic)",
 		"\"auth\": \"pass\"",
+	} {
+		if !strings.Contains(res.Text, want) {
+			t.Errorf("output is missing %q\n%s", want, res.Text)
+		}
+	}
+}
+
+func TestRocketTunnelIssue11HostExts(t *testing.T) {
+	res := rocketTestDecrypt(t, "issue11.rkt", rocketIssue11Link)
+	for _, want := range []string{
+		"// wire version: 1",
+		"// locked: yes (static-key XOR obfuscation, seed 0x2c)",
+		"// compressed: yes (zlib)",
+		"// configs: 1",
+		"// config 1: smart \"🔱 BugFreeNet #4.1 🔱\" [no re-export]",
+		"\"type\": \"smart\"",
+		"\"name\": \"🔱 BugFreeNet #4.1 🔱\"",
+		"\"username\": \"a\"",
+		"\"v\": 1",
+		"\"host\": \"88.218.18.115\"",
+		"\"port\": 80",
+		"\"flag\": 17",
+		"\"delay\": 0",
+		"\"host\": \"syncdn10.click\"",
+		"\"delay\": 10",
+		"\"host\": \"syncdn12.click\"",
+		"\"delay\": 15",
+		"\"host\": \"syncdn13.click\"",
+		"\"delay\": 20",
+		"\"password\": \"a\"",
+		"\"path\": \"/pn6qzzt337qq\"",
+		"\"fallback\": {",
+		"\"host\": \"f\"",
+		"\"port\": 1",
+		"\"exportable\": false",
 	} {
 		if !strings.Contains(res.Text, want) {
 			t.Errorf("output is missing %q\n%s", want, res.Text)

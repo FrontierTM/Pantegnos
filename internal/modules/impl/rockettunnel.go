@@ -17,6 +17,7 @@ import (
 	"Pantegnos/internal/modules"
 
 	"github.com/vmihailenco/msgpack/v5"
+	"github.com/vmihailenco/msgpack/v5/msgpcode"
 )
 
 const (
@@ -83,18 +84,37 @@ func init() {
 
 func rocketExtDecoder(want int) func(*msgpack.Decoder, reflect.Value, int) error {
 	return func(d *msgpack.Decoder, v reflect.Value, extLen int) error {
-		if extLen != want {
-			return fmt.Errorf("ext value is %d bytes, want %d", extLen, want)
-		}
 		buf := make([]byte, extLen)
 		if err := d.ReadFull(buf); err != nil {
 			return err
 		}
-		if len(buf) == 1 {
-			v.SetUint(uint64(buf[0]))
-			return nil
+		raw := buf
+		expanded := false
+		if extLen == 1 && buf[0] == 0 {
+			if code, err := d.PeekCode(); err == nil && msgpcode.IsBin(code) {
+				val, err := d.DecodeInterface()
+				if err != nil {
+					return err
+				}
+				switch b := val.(type) {
+				case []byte:
+					raw = b
+				case string:
+					raw = []byte(b)
+				default:
+					return fmt.Errorf("expanded ext payload is %T, want bytes", val)
+				}
+				expanded = true
+			}
 		}
-		v.SetUint(uint64(buf[0])<<8 | uint64(buf[1]))
+		if (!expanded && len(raw) != want) || (expanded && (len(raw) == 0 || len(raw) > want)) {
+			return fmt.Errorf("ext value is %d bytes, want %d", len(raw), want)
+		}
+		var n uint64
+		for _, b := range raw {
+			n = n<<8 | uint64(b)
+		}
+		v.SetUint(n)
 		return nil
 	}
 }
