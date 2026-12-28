@@ -67,7 +67,10 @@ func (a *App) jobByName(name string) *Job {
 	defer a.mu.Unlock()
 	for _, j := range a.jobs {
 		if j.Name == name {
-			return j
+			// A copy: the worker keeps writing the live job under a.mu, so a
+			// caller reading it after the unlock would race with that write.
+			clone := *j
+			return &clone
 		}
 	}
 	return nil
